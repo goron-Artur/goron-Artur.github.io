@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебе, кохана</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;600&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: white;
+            font-family: 'Comfortaa', cursive; /* Основний м'який шрифт */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 30px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 77, 109, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .love-letter {
+            font-size: 1.3rem; /* Оптимальний розмір для читання */
+            line-height: 1.6;
+            margin-bottom: 35px;
+            color: #ffdae0;
+            font-weight: 300;
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #ff4d6d;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            min-height: 150px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 600;
+            font-family: 'Montserrat', sans-serif; /* Кнопки більш чітким шрифтом */
+        }
+
+        #yesBtn {
+            background-color: #ff4d6d;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+            z-index: 100;
+            white-space: nowrap;
+        }
+
+        #noBtn {
+            background-color: #333;
+            color: #aaa;
+            z-index: 90;
+            position: relative;
+        }
+
+        #result {
+            font-size: 4rem;
+            font-weight: 600;
+            color: #ff4d6d;
+            display: none;
+            z-index: 20;
+            animation: heartBeat 1.2s infinite;
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .heart {
+            position: fixed;
+            color: #ff4d6d;
+            font-size: 20px;
+            user-select: none;
+            pointer-events: none;
+            z-index: 5;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContent">
+        <div class="love-letter">
+            Кохана моя, я тебе дуже сильно кохаю. <br>
+            Я бажаю все своє життя провести разом з тобою. <br>
+            Ти — моє все. Моє життя було б сірим та без емоцій без тебе. <br>
+            Ти та, хто робить кожен мій день кращим.
+        </div>
+
+        <div class="question-text" id="question">Ти будеш моєю валентинкою 14.02?</div>
+
+        <div class="buttons" id="btnGroup">
+            <button id="yesBtn" onclick="handleYes()">Так</button>
+            <button id="noBtn" onmouseover="moveNoButton()" onclick="moveNoButton()">Ні</button>
+        </div>
+    </div>
+
+    <div id="result">Урааа! ❤️ <br> Кохаю тебе!</div>
+
+    <script>
+        let stage = 1;
+        let yesScale = 1;
+        let noScale = 1;
+        let escapeCount = 0;
+
+        function updateButtonSizes() {
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            
+            yesScale += 0.5; 
+            noScale -= 0.05; 
+            
+            if (noScale < 0.25) noScale = 0.25; 
+
+            yesBtn.style.transform = `scale(${yesScale})`;
+            noBtn.style.transform = `scale(${noScale})`;
+        }
+
+        function handleYes() {
+            const questionEl = document.getElementById('question');
+            
+            if (stage === 1) {
+                questionEl.innerText = "Ти впевнена? ❤️";
+                updateButtonSizes();
+                stage = 2;
+            } else if (stage === 2) {
+                questionEl.innerText = "Точно? 😍";
+                updateButtonSizes();
+                stage = 3;
+            } else if (stage === 3) {
+                questionEl.innerText = "Впевнена на всі 100%? ✨";
+                updateButtonSizes();
+                stage = 4;
+            } else if (stage === 4) {
+                document.getElementById('mainContent').style.display = 'none';
+                document.getElementById('result').style.display = 'block';
+                startHearts();
+            }
+        }
+
+        function moveNoButton() {
+            const noBtn = document.getElementById('noBtn');
+            escapeCount++;
+
+            const padding = 30;
+            const btnWidth = noBtn.offsetWidth * noScale;
+            const btnHeight = noBtn.offsetHeight * noScale;
+            
+            const maxX = window.innerWidth - btnWidth - padding;
+            const maxY = window.innerHeight - btnHeight - padding;
+
+            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+
+            if (escapeCount % 3 === 0) {
+                yesScale += 0.15;
+                document.getElementById('yesBtn').style.transform = `scale(${yesScale})`;
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 2 + 3 + 's';
+            heart.style.opacity = Math.random();
+            heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+            
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+
+        function startHearts() {
+            setInterval(createHeart, 150);
+        }
+    </script>
+</body>
+</html>
